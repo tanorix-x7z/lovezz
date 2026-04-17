@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>love ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            font-family: 'Mali', cursive;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* เอฟเฟกต์ข้อความลอยสุ่มในพื้นหลัง */
+        #bg-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .floating-text {
+            position: absolute;
+            white-space: nowrap;
+            color: #fff;
+            font-weight: bold;
+            user-select: none;
+            opacity: 0.5;
+            filter: drop-shadow(0 0 8px currentColor);
+            animation: move linear infinite;
+        }
+
+        @keyframes move {
+            from { transform: translate(0, 0); }
+            to { transform: translate(var(--mx), var(--my)); }
+        }
+
+        /* กล่องคำถามหลัก */
+        .main-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            z-index: 100;
+            box-shadow: 0 0 40px rgba(255, 77, 109, 0.4);
+            width: 420px;
+            max-width: 95%;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        h1 {
+            color: #ff4d6d;
+            font-size: 2.2rem;
+            margin-bottom: 40px;
+            text-shadow: 0 0 15px rgba(255, 77, 109, 0.6);
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* ปุ่มรักที่จะขยายใหญ่ */
+        #yesBtn {
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Mali', cursive;
+            font-weight: 700;
+            padding: 15px 35px;
+            font-size: 1.2rem;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 20px rgba(255, 77, 109, 0.6);
+            z-index: 105;
+            white-space: nowrap;
+        }
+
+        #noBtn {
+            background-color: #333;
+            color: #bbb;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Mali', cursive;
+            padding: 10px 25px;
+            font-size: 1rem;
+            z-index: 100;
+            transition: opacity 0.3s;
+        }
+
+        /* หน้าจอสำเร็จ */
+        .success-content {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: zoomIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .final-msg {
+            color: #ff4d6d;
+            font-size: 2.5rem;
+            text-align: center;
+            line-height: 1.4;
+            text-shadow: 0 0 20px rgba(255, 77, 109, 0.7);
+        }
+
+        .heart-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: beat 1s infinite;
+        }
+
+        @keyframes beat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bg-container"></div>
+
+    <div class="main-card" id="card">
+        <div id="ask-section">
+            <h1 id="main-title">ข้าวรักเค้ามั้ย</h1>
+            <div class="btn-group">
+                <button id="yesBtn" onclick="onLove()">รักมากๆๆๆๆ</button>
+                <button id="noBtn" onclick="growYesButton()">ไม่รัก😡</button>
+            </div>
+        </div>
+
+        <div id="success-section" class="success-content">
+            <div class="heart-icon">❤️</div>
+            <div class="final-msg">เค้าก็รักข้าวที่สุดดดดในโลกเลยแหล๊ะ</div>
+            <button onclick="location.reload()" style="margin-top:40px; background:none; color:#666; font-size:0.8rem; border:1px solid #333; border-radius: 20px; padding: 5px 15px; cursor: pointer;">เริ่มใหม่</button>
+        </div>
+    </div>
+
+    <script>
+        // รายการข้อความลอยสุ่ม (ลบ "แฟนเค้าน่ารักที่สุด" ออกแล้ว)
+        const messages = [
+            "รักข้าวที่สุด", "รักนะจุ๊บๆ", "Khao & Me", "My Love", 
+            "Only You", "Forever ❤️", "เค้าน่ารักมั้ย", "อยากกอดข้าว", 
+            "รักมากๆๆๆๆ", "Love you", "คิดถึงข้าว", "ต้าวข้าว", "รักนะ"
+        ];
+
+        const colors = ["#ff4d6d", "#ff85a1", "#00f2ff", "#7000ff", "#ffffff", "#ffafcc"];
+
+        function createFloatingText() {
+            const container = document.getElementById('bg-container');
+            if (!container) return;
+
+            const span = document.createElement('span');
+            span.className = 'floating-text';
+            span.innerText = messages[Math.floor(Math.random() * messages.length)];
+            
+            const startX = Math.random() * window.innerWidth;
+            const startY = Math.random() * window.innerHeight;
+            
+            const mx = (Math.random() - 0.5) * 600;
+            const my = (Math.random() - 0.5) * 600;
+            
+            span.style.left = startX + 'px';
+            span.style.top = startY + 'px';
+            span.style.color = colors[Math.floor(Math.random() * colors.length)];
+            span.style.fontSize = (Math.random() * 15 + 16) + 'px';
+            span.style.setProperty('--mx', mx + 'px');
+            span.style.setProperty('--my', my + 'px');
+            span.style.animationDuration = (Math.random() * 6 + 4) + 's';
+            
+            container.appendChild(span);
+            setTimeout(() => { if (span.parentNode) span.remove(); }, 10000);
+        }
+
+        setInterval(createFloatingText, 250);
+
+        let yesScale = 1;
+        let yesFontSize = 1.2;
+        let paddingV = 15;
+        let paddingH = 35;
+
+        // เมื่อกดปุ่ม "ไม่รัก" ปุ่ม "รักมากๆๆๆๆ" จะใหญ่ขึ้น
+        function growYesButton() {
+            const yesBtn = document.getElementById('yesBtn');
+            const noBtn = document.getElementById('noBtn');
+            
+            yesScale += 0.5;
+            yesFontSize += 0.4;
+            paddingV += 15;
+            paddingH += 20;
+
+            yesBtn.style.fontSize = yesFontSize + 'rem';
+            yesBtn.style.padding = `${paddingV}px ${paddingH}px`;
+            
+            // เปลี่ยนคำในปุ่มไม่รักไปเรื่อยๆ
+            const noTexts = ["ไม่รัก😡", "แน่ใจอ่อ?", "กดปุ่มแดงเถอะ", "ใจร้ายจัง", "มันจะเต็มจอแล้วนะ!", "ยอมเถอะ"];
+            noBtn.innerText = noTexts[Math.min(Math.floor(yesScale), noTexts.length - 1)];
+
+            // ถ้าปุ่มใหญ่เกินไปจนคลุมจอ ให้ซ่อนปุ่มไม่รัก
+            if (yesScale > 6) {
+                noBtn.style.opacity = '0';
+                setTimeout(() => { noBtn.style.display = 'none'; }, 300);
+            }
+        }
+
+        function onLove() {
+            document.getElementById('ask-section').style.display = 'none';
+            document.getElementById('success-section').style.display = 'flex';
+            
+            // ยิงพลุฉลอง
+            const end = Date.now() + 5000;
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff4d6d', '#ffffff']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ff4d6d', '#ffffff']
+                });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+    </script>
+</body>
+</html>
